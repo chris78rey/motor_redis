@@ -1,0 +1,61 @@
+Recarga diaria de las cachés de motor_redis (pendiente de instalar; requiere sudo)
+==================================================================================
+Escrito el 2026-12-12.
+
+Por qué: el conteo de hojas trabaja sobre las cachés de Redis. El temporizador que debía
+recargarlas cada día no está instalado en el servidor, y la caché llevaba sin recargarse
+desde el 2026-12-03. Con caché vieja, la tabla de hojas cuenta datos viejos.
+
+Qué instala: un temporizador que pide la recarga a las 06:30 UTC (01:30 de Guayaquil),
+media hora antes del conteo de hojas (07:00 UTC). El conteo espera por su cuenta a que
+las cachés estén listas, así que el orden queda garantizado.
+
+Copiar y pegar, en este orden:
+
+sudo tee /etc/systemd/system/motor-redis-load-all.service >/dev/null <<'UNIT'
+[Unit]
+Description=Recargar ambas caches de motor_redis
+After=network.target motor-redis-api.service motor-redis-worker.service
+Wants=motor-redis-api.service
+
+[Service]
+Type=oneshot
+User=spd-he1
+Group=spd-he1
+ExecStart=/usr/bin/curl --fail --silent --show-error --max-time 60 --request POST http://127.0.0.1:8091/api/cache/load-all
+UNIT
+
+sudo tee /etc/systemd/system/motor-redis-load-all.timer >/dev/null <<'UNIT'
+[Unit]
+Description=Recarga diaria de las caches de motor_redis
+
+[Timer]
+Unit=motor-redis-load-all.service
+OnCalendar=*-*-* 06:30:00 UTC
+Persistent=false
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now motor-redis-load-all.timer
+
+Comprobar:
+  systemctl list-timers | grep motor-redis        # deben salir los dos temporizadores
+  curl -s http://127.0.0.1:8091/api/cache/info    # full_cache_loaded_at debe ser de hoy tras la primera corrida
+
+Deshacer:
+  sudo systemctl disable --now motor-redis-load-all.timer
+  sudo rm /etc/systemd/system/motor-redis-load-all.service /etc/systemd/system/motor-redis-load-all.timer
+  sudo systemctl daemon-reload
+
+Cambio ya hecho (no requiere sudo)
+----------------------------------
+motor-redis-page-count.sh ahora recalcula el mes actual y los 3 anteriores, espera a que
+las cachés estén listas y reintenta cada minuto si el sistema está ocupado (hasta 90
+minutos; si no lo logra termina con error, visible en `systemctl status
+motor-redis-page-count.service`). El original está en
+motor-redis-page-count.sh.original_20261212; para volver atrás:
+  cp -p motor-redis-page-count.sh.original_20261212 motor-redis-page-count.sh
