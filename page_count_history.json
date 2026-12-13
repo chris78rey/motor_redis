@@ -64,11 +64,38 @@
   },
   "202609": {
     "fe_pla_aniomes": "202609",
-    "hojas": 119513,
-    "pdfs": 94576,
-    "tramites": 24613,
+    "hojas": 222958,
+    "pdfs": 120398,
+    "tramites": 37020,
     "failed_pdfs": 1,
     "status": "ready_with_errors",
-    "calculated_at": "2026-09-28T12:46:26.739600+00:00"
+    "calculated_at": "2026-12-12T23:50:24.372321+00:00"
+  },
+  "202610": {
+    "fe_pla_aniomes": "202610",
+    "hojas": 218591,
+    "pdfs": 116261,
+    "tramites": 35225,
+    "failed_pdfs": 7,
+    "status": "ready_with_errors",
+    "calculated_at": "2026-12-12T23:50:24.379229+00:00"
+  },
+  "202611": {
+    "fe_pla_aniomes": "202611",
+    "hojas": 54081,
+    "pdfs": 42798,
+    "tramites": 30887,
+    "failed_pdfs": 1,
+    "status": "ready_with_errors",
+    "calculated_at": "2026-12-12T23:50:24.379267+00:00"
+  },
+  "202612": {
+    "fe_pla_aniomes": "202612",
+    "hojas": 6304,
+    "pdfs": 3835,
+    "tramites": 1695,
+    "failed_pdfs": 0,
+    "status": "ready",
+    "calculated_at": "2026-12-12T23:50:24.379280+00:00"
   }
 }
