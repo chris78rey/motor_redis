@@ -6,3 +6,6 @@ vevdigi/
 logs/
 jdbc/*.jar
 graphify-out/
+
+# Documento real de un trámite usado en pruebas: nunca debe subirse
+6123219_sync.pdf
